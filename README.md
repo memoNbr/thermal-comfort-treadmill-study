@@ -46,6 +46,95 @@ The practical implication: movement-generated metabolic heat can be used to
 lower indoor set-points without a comfort penalty — a combined health- and
 energy-oriented workplace design.
 
+## What was actually measured
+
+| Layer | Instrument | Resolution | Example variables |
+|---|---|---|---|
+| Subjective | 16-region thermal sensation & comfort questionnaire, sweating score, temperature preferences | once per condition | `19_sitz`, `19_60_geh`, `19_15_geh`, `23_sitz`, `23_60_geh`, `23_15_geh`, `bvrzgn_sitz_t`, `wnsch_tag01_t` … |
+| Environmental | chamber temperature and relative humidity, left and right | continuous / per condition | RTL temperature and RH series |
+| Physiological | skin temperature at body regions | high-frequency log | per-subject sensor series (excluded from this public repo) |
+| Performance | treadmill output | per minute / per bout | average pace, maximum pace, velocity, distance; 60-min continuous vs. 4×15 min |
+
+The 2×2 structure is visible in the condition codes: `19_sitz` (cold sitting),
+`19_60_geh` (cold walking 60 min), `19_15_geh` (cold walking 15-min bouts),
+and the same three at 23 °C.
+
+![Comfort by body region and condition, with significance brackets](docs/figures/rkl/S_E_Behaglichkeit_Sig_.png)
+
+*Comfort ratings for all 16 body regions across the four conditions. The
+largest condition effects sit in the lower extremities — the basis of the
+paper's "walking raises sensation in the legs without reducing comfort"
+claim.*
+
+![Preferred temperature by condition](docs/figures/elb/Q_wuensch_temp.png)
+
+*Preferred ("wished") temperature per participant and condition. The means
+show the ~2–3 °C drop when walking (19.2 °C / 19.8 °C) relative to sitting
+(22.6 °C).*
+
+![Correlation map of performance metrics](docs/figures/elb/performance-correlation-map.png)
+
+*Correlations of pace, velocity and distance across the two duration formats.
+Note the scale-direction effect: maximum and average tempo correlate +0.90
+with each other but −0.77/−0.90 with velocity, because a lower "tempo" value
+means a faster pace.*
+
+## Tooling and libraries
+
+The analysis was developed in Jupyter/Colab with the standard scientific
+Python stack:
+
+| Library | Role in this study |
+|---|---|
+| `numpy`, `pandas` | data handling, condition coding, group means/SD |
+| `scipy.stats` | Shapiro–Wilk normality, paired `ttest_rel`, `wilcoxon`, `spearmanr`, `f_oneway`, `friedmanchisquare` |
+| `statsmodels` | `AnovaRM` (repeated-measures ANOVA), `pairwise_tukeyhsd`, `multipletests` (Bonferroni) |
+| `matplotlib`, `seaborn` | all exported figures (bar panels, heatmaps, correlation maps) |
+| `scikit-bio` | distance-matrix / diversity-style analyses on the sensor series |
+| Jupyter + Google Drive mount | notebooks ran in Colab; Drive held the source workbooks |
+
+## A representative code snippet
+
+Normality first, then the appropriate paired test — this is the pattern used
+throughout the questionnaire notebooks (`notebooks/questionnaire/Q_.ipynb`):
+
+```python
+import pandas as pd
+from scipy.stats import shapiro, ttest_rel, wilcoxon
+
+df = pd.read_excel(
+    "Digitalisierung_Laufband_Daten.xlsx",
+    sheet_name="Questioannaire",
+)
+cols = ["19_sitz", "19_60_geh", "19_15_geh",
+        "23_sitz", "23_60_geh", "23_15_geh"]
+df[cols] = df[cols].apply(pd.to_numeric, errors="coerce")
+
+# 1. check normality per condition
+for name in cols:
+    stat, p = shapiro(df[name].dropna())
+    print(f"{name}: W={stat:.3f}, p={p:.3f}")
+
+# 2. paired comparison with effect size (19 °C sitting vs. 60-min walking)
+a, b = df["19_sitz"], df["19_60_geh"]
+if shapiro(a).pvalue > 0.05 and shapiro(b).pvalue > 0.05:
+    stat, p = ttest_rel(a, b)
+else:
+    stat, p = wilcoxon(a, b)
+
+diff = b - a
+cohens_d = diff.mean() / diff.std(ddof=1)
+print(f"stat={stat:.3f}, p={p:.3f}, Cohen's d={cohens_d:.3f}")
+```
+
+## Questionnaire development
+
+The subjective instrument was built as part of the study, not taken off the
+shelf: 16 body regions, sweating score, expected/wished/preferred
+temperatures, personal thermal factors and open feedback. Its development,
+analysis and findings are summarised in
+[`docs/QUESTIONNAIRE-DEVELOPMENT.md`](docs/QUESTIONNAIRE-DEVELOPMENT.md).
+
 ## Repository layout
 
 ```
