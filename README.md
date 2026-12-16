@@ -79,6 +79,33 @@ Note the scale-direction effect: maximum and average tempo correlate +0.90
 with each other but −0.77/−0.90 with velocity, because a lower "tempo" value
 means a faster pace.*
 
+## Climate-chamber environment (report figures)
+
+The conditions were run in two parallel rooms, with **operative temperature
+and relative humidity recorded by five sensors per room**. The figures below
+come from the final report: each shows the five raw sensor traces, a 5-minute
+mean, a ±1 SD band, and annotated mean / SD / min / max for the session.
+
+![Operative temperature in the cold-sitting condition, right chamber](docs/figures/report/operative-cs-right.png)
+
+*Cold-sitting (CS), right-hand room: mean **19.48 °C**, SD 0.70, range
+18.40–23.40 °C. The chamber warms through the morning and is driven back
+down in the afternoon — the set-point is a target, not a flat line.*
+
+![Operative temperature in the cold-sitting condition, left chamber](docs/figures/report/operative-cs-left.png)
+
+*Cold-sitting (CS), left-hand room: mean **19.32 °C**, SD 0.42, range
+18.20–20.60 °C — visibly tighter than the right room, which matters when the
+two rooms are compared as matched conditions.*
+
+The same layout is reported for cold walking (`operative-cw-image4.png`),
+warm sitting (`operative-ws-image6.png`) and warm walking
+(`operative-ww-image7.png`). Across all four conditions, **walking produced
+small but consistent increases in operative temperature and relative
+humidity** — the microclimate signal of metabolic heat and sweat. The report
+evaluates these series separately per room before pooling them, so a room
+difference cannot be mistaken for a condition effect.
+
 ## Tooling and libraries
 
 The analysis was developed in Jupyter/Colab with the standard scientific
