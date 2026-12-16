@@ -1,0 +1,10 @@
+# Local-only raw materials — never publish participant-level or identifying data
+*.pkl
+**/CRFs/
+**/Analogue_Questionnaire_Filled/
+**/Hauttemperaturen/
+**/ProbenID+Name.txt
+**/.ipynb_checkpoints/
+*~
+.DS_Store
+__pycache__/
